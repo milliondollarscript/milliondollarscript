@@ -16,7 +16,7 @@ use MillionDollarScript\Classes\System\Utility;
 class PluginUpdateCheckerHelper {
     private const LEGACY_CHECKER_CLASS = 'Puc_v5p5_Vcs_PluginUpdateChecker';
     private const LEGACY_API_CLASS = 'Puc_v5p5_Vcs_Api';
-    private const MODERN_PUC_VERSIONS = [ 'v5p7', 'v5p6' ];
+    private const MODERN_PUC_VERSIONS = [ 'v6p0', 'v5p7', 'v5p6' ];
 
     /**
      * Determine if we can use the plugin update checker library.
@@ -71,6 +71,66 @@ class PluginUpdateCheckerHelper {
 
         $serverUrl = rtrim($serverUrl, '/');
         $pluginSlug = self::determinePluginSlug($extensionId, $pluginFile);
+
+        if (class_exists('\YahnisElsts\PluginUpdateChecker\v6p0\Vcs\Api')) {
+            return new class($serverUrl, $extensionId, $currentVersion, $licenseKey, $pluginFile, $pluginSlug) extends \YahnisElsts\PluginUpdateChecker\v6p0\Vcs\Api {
+                private $serverUrl;
+                private $extensionId;
+                private $currentVersion;
+                private $licenseKey;
+                private $pluginFile;
+                private $pluginSlug;
+
+                public function __construct(string $serverUrl, string $extensionId, string $currentVersion, string $licenseKey, string $pluginFile, string $pluginSlug) {
+                    parent::__construct($serverUrl);
+                    $this->serverUrl = $serverUrl;
+                    $this->extensionId = $extensionId;
+                    $this->currentVersion = $currentVersion;
+                    $this->licenseKey = $licenseKey;
+                    $this->pluginFile = $pluginFile;
+                    $this->pluginSlug = $pluginSlug;
+                }
+
+                public function getUpdate() {
+                    return $this->checkForUpdate();
+                }
+
+                public function checkForUpdate() {
+                    return PluginUpdateCheckerHelper::requestUpdate(
+                        $this->serverUrl,
+                        $this->extensionId,
+                        $this->currentVersion,
+                        $this->licenseKey,
+                        $this->pluginFile,
+                        $this->pluginSlug
+                    );
+                }
+
+                protected function getUpdateDetectionStrategies($configBranch) {
+                    return [];
+                }
+
+                public function getBranch($branchName) {
+                    return null;
+                }
+
+                public function getTag($tagName) {
+                    return null;
+                }
+
+                public function getLatestTag() {
+                    return null;
+                }
+
+                public function getRemoteFile($path, $ref = 'master') {
+                    return null;
+                }
+
+                public function getLatestCommitTime($ref) {
+                    return null;
+                }
+            };
+        }
 
         if (class_exists('\YahnisElsts\PluginUpdateChecker\v5p7\Vcs\Api')) {
             return new class($serverUrl, $extensionId, $currentVersion, $licenseKey, $pluginFile, $pluginSlug) extends \YahnisElsts\PluginUpdateChecker\v5p7\Vcs\Api {

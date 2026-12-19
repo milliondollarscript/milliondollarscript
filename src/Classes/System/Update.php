@@ -30,7 +30,6 @@
 namespace MillionDollarScript\Classes\System;
 
 use MillionDollarScript\Classes\Data\Options;
-use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 
 defined( 'ABSPATH' ) or exit;
 
